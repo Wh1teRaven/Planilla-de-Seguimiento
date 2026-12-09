@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planilla de Seguimiento — LENGUAS OTRAS: INGLÉS — 1° AÑO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Google Identity Services (carga asíncrona; la app funciona 100% offline si no hay conexión) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- BARRA SUPERIOR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">EN</div>
+          <div class="brand-text">
+            <h1 class="brand-title">Planilla de Seguimiento</h1>
+            <p class="brand-subtitle">LENGUAS OTRAS: INGLÉS — 1° AÑO</p>
+          </div>
+        </div>
+
+        <div class="course-bar" aria-label="Gestión de cursos y divisiones">
+          <label for="course-select" class="sr-only">Curso o división</label>
+          <select id="course-select" class="course-select" title="Cambiar de curso o división"></select>
+          <button
+            type="button"
+            id="btn-add-course"
+            class="icon-btn"
+            title="Crear nuevo curso / división"
+            aria-label="Crear nuevo curso"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button
+            type="button"
+            id="btn-rename-course"
+            class="icon-btn"
+            title="Renombrar curso actual"
+            aria-label="Renombrar curso actual"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <button
+            type="button"
+            id="btn-delete-course"
+            class="icon-btn icon-btn-danger"
+            title="Eliminar curso actual"
+            aria-label="Eliminar curso actual"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Estado de sincronización -->
+        <div id="sync-status-pill" class="sync-pill sync-local" title="Estado de guardado">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="sync-status-text">Solo guardado local</span>
+        </div>
+
+        <!-- Controles Google Drive -->
+        <div class="drive-group">
+          <button type="button" id="btn-drive-connect" class="btn btn-drive">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 17l3.5 4h9L20 17 12 3Z"/><path d="M4 17h16"/><path d="m8.5 10 7 0"/></svg>
+            <span id="btn-drive-connect-label">Conectar Google Drive</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-drive-save"
+            class="btn btn-subtle hidden"
+            title="Guardar ahora en Google Drive"
+          >
+            Guardar en Drive
+          </button>
+          <button
+            type="button"
+            id="btn-drive-load"
+            class="btn btn-subtle hidden"
+            title="Cargar desde Google Drive"
+          >
+            Cargar desde Drive
+          </button>
+
+          <button
+            type="button"
+            id="btn-drive-config"
+            class="icon-btn"
+            title="Configurar Google OAuth Client ID"
+            aria-label="Configurar Google Drive"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+        </div>
+
+        <!-- Respaldo y exportación offline -->
+        <div class="dropdown-wrap">
+          <button
+            type="button"
+            id="btn-backup-menu"
+            class="btn btn-outline"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Respaldo / CSV</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="backup-dropdown" class="dropdown-menu dropdown-right hidden" role="menu">
+            <button type="button" class="dropdown-item" id="btn-export-json" role="menuitem">
+              <span class="di-title">Exportar respaldo (.json)</span>
+              <span class="di-desc">Guarda todos los cursos y registros en un archivo</span>
+            </button>
+            <button type="button" class="dropdown-item" id="btn-import-json" role="menuitem">
+              <span class="di-title">Importar (.json)</span>
+              <span class="di-desc">Restaura una copia de seguridad previa</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item" id="btn-export-csv" role="menuitem">
+              <span class="di-title">Exportar a CSV</span>
+              <span class="di-desc">Planilla del curso actual lista para Excel / Sheets</span>
+            </button>
+          </div>
+          <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+    </header>
+
+    <!-- BARRA DE HERRAMIENTAS PRINCIPAL -->
+    <nav class="toolbar" aria-label="Herramientas de la planilla">
+      <div class="toolbar-left">
+        <!-- Pestañas de vista -->
+        <div class="view-tabs" role="tablist">
+          <button
+            type="button"
+            class="view-tab active"
+            data-view="grid"
+            role="tab"
+            aria-selected="true"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            <span>Planilla</span>
+          </button>
+          <button
+            type="button"
+            class="view-tab"
+            data-view="summary"
+            role="tab"
+            aria-selected="false"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Resumen por Estudiante</span>
+          </button>
+        </div>
+
+        <div class="toolbar-sep" aria-hidden="true"></div>
+
+        <!-- Menú principal: + Insertar columna... -->
+        <div class="dropdown-wrap" id="insert-col-wrap">
+          <button
+            type="button"
+            id="btn-insert-column"
+            class="btn btn-primary"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Insertar columna...</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="insert-column-dropdown" class="dropdown-menu dropdown-wide hidden" role="menu">
+            <button type="button" class="dropdown-item insert-opt" data-block-type="clase" role="menuitem">
+              <span class="opt-dot dot-clase"></span>
+              <span class="opt-body">
+                <span class="di-title">Clase (Asistencia + Participación)</span>
+                <span class="di-desc">Inserta 2 columnas agrupadas bajo la misma fecha</span>
+              </span>
+            </button>
+            <button type="button" class="dropdown-item insert-opt" data-block-type="evaluacion" role="menuitem">
+              <span class="opt-dot dot-evaluacion"></span>
+              <span class="opt-body">
+                <span class="di-title">Evaluación Escrita (Nota 1-10)</span>
+                <span class="di-desc">1 columna con contenidos evaluados y nota 1 a 10</span>
+              </span>
+            </button>
+            <button type="button" class="dropdown-item insert-opt" data-block-type="examen" role="menuitem">
+              <span class="opt-dot dot-examen"></span>
+              <span class="opt-body">
+                <span class="di-title">Examen (Nota 1-10)</span>
+                <span class="di-desc">1 columna destacada con contenidos evaluados y nota 1 a 10</span>
+              </span>
+            </button>
+            <button type="button" class="dropdown-item insert-opt" data-block-type="trabajo" role="menuitem">
+              <span class="opt-dot dot-trabajo"></span>
+              <span class="opt-body">
+                <span class="di-title">Entrega de Trabajo (Estado + Desempeño)</span>
+                <span class="di-desc">2 columnas agrupadas con contenidos, estado y desempeño</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Gestión de estudiantes -->
+        <div class="student-actions" id="student-actions-group">
+          <button type="button" id="btn-add-student" class="btn btn-outline">
+            + Agregar estudiante
+          </button>
+          <button type="button" id="btn-bulk-students" class="btn btn-outline">
+            Pegar lista
+          </button>
+          <button
+            type="button"
+            id="btn-sort-students"
+            class="icon-btn"
+            title="Ordenar estudiantes alfabéticamente (A-Z)"
+            aria-label="Ordenar estudiantes alfabéticamente"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <!-- Filtro rápido por tipo de bloque (solo en vista planilla) -->
+        <div class="filter-pills" id="block-filter-pills" aria-label="Filtrar columnas">
+          <button type="button" class="filter-pill active" data-filter="all">Todas</button>
+          <button type="button" class="filter-pill" data-filter="clase">Clases</button>
+          <button type="button" class="filter-pill" data-filter="evaluacion">Eval. Escritas</button>
+          <button type="button" class="filter-pill" data-filter="examen">Exámenes</button>
+          <button type="button" class="filter-pill" data-filter="trabajo">Trabajos</button>
+        </div>
+
+        <!-- Buscador de estudiantes -->
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input
+            type="search"
+            id="student-search-input"
+            placeholder="Buscar estudiante..."
+            autocomplete="off"
+          />
+        </div>
+      </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+      <!-- VISTA 1: PLANILLA -->
+      <section id="view-grid" class="view-section active" aria-label="Planilla de seguimiento">
+        <div id="grid-container" class="grid-scroll-container"></div>
+      </section>
+
+      <!-- VISTA 2: RESUMEN POR ESTUDIANTE -->
+      <section id="view-summary" class="view-section hidden" aria-label="Resumen por estudiante">
+        <div id="summary-container" class="summary-wrapper"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- POPOVER FLOTANTE DE CHIPS PARA CELDAS -->
+  <div id="chip-popover" class="chip-popover hidden" role="dialog" aria-label="Seleccionar valor"></div>
+
+  <!-- MODAL: SELECTOR MÚLTIPLE DE CONTENIDOS CONCEPTUALES -->
+  <div id="contents-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="contents-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="contents-modal-title" class="modal-title">Contenidos Conceptuales</h2>
+          <p id="contents-modal-subtitle" class="modal-subtitle">Seleccioná uno o varios contenidos para esta columna</p>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close-modal="contents-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="contents-toolbar">
+          <div class="search-box search-box-full">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="contents-search-input" placeholder="Buscar contenido por palabra clave o número..." autocomplete="off" />
+          </div>
+          <span id="contents-selected-count" class="badge-counter">0 seleccionados</span>
+          <button type="button" id="btn-clear-contents" class="btn btn-subtle btn-sm">Limpiar selección</button>
+        </div>
+        <div id="contents-checkbox-list" class="contents-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="contents-modal">Cancelar</button>
+        <button type="button" id="btn-save-contents" class="btn btn-primary">Guardar contenidos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PEGAR LISTA DE ESTUDIANTES -->
+  <div id="bulk-students-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bulk-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="bulk-modal-title" class="modal-title">Pegar lista de estudiantes</h2>
+          <p class="modal-subtitle">Ingresá un apellido y nombre por línea para cargar el curso completo de una vez.</p>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close-modal="bulk-students-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea
+          id="bulk-students-textarea"
+          class="textarea-field"
+          rows="10"
+          placeholder="Ejemplo:&#10;Acosta, Valentina&#10;Benítez, Mateo&#10;Castillo, Sofía&#10;Domínguez, Lucas"
+        ></textarea>
+        <div class="bulk-meta">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="bulk-strip-numbers" checked />
+            <span>Quitar numeración inicial automática (ej. "1. ", "2) ")</span>
+          </label>
+          <span id="bulk-students-count" class="badge-counter">0 estudiantes detectados</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="bulk-students-modal">Cancelar</button>
+        <button type="button" id="btn-confirm-bulk-students" class="btn btn-primary">Cargar estudiantes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GENÉRICO DE ENTRADA DE TEXTO (Estudiante / Curso) -->
+  <div id="input-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="input-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="input-modal-title" class="modal-title">Título</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="input-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="input-modal-form">
+        <div class="modal-body">
+          <label for="input-modal-field" id="input-modal-label" class="field-label">Valor</label>
+          <input type="text" id="input-modal-field" class="text-field" required autocomplete="off" />
+          <label id="input-modal-extra-wrap" class="checkbox-inline hidden" style="margin-top: 12px;">
+            <input type="checkbox" id="input-modal-extra-check" checked />
+            <span id="input-modal-extra-text">Incluir columnas de ejemplo iniciales</span>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="input-modal">Cancelar</button>
+          <button type="submit" id="input-modal-submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL GENÉRICO DE CONFIRMACIÓN -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title" class="modal-title">Confirmar acción</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="confirm-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" class="confirm-text"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="confirm-modal">Cancelar</button>
+        <button type="button" id="confirm-modal-ok" class="btn btn-danger">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALLE DEL ESTUDIANTE -->
+  <div id="student-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="student-detail-title">
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <div>
+          <h2 id="student-detail-title" class="modal-title">Detalle del estudiante</h2>
+          <p id="student-detail-subtitle" class="modal-subtitle"></p>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close-modal="student-detail-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="student-detail-body" class="modal-body detail-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="student-detail-modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURACIÓN DE GOOGLE DRIVE -->
+  <div id="drive-config-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drive-config-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="drive-config-title" class="modal-title">Configurar Google Drive</h2>
+          <p class="modal-subtitle">Conectá tu cuenta de Google usando el permiso seguro <code>drive.file</code> (solo accede al archivo creado por esta app).</p>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close-modal="drive-config-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="drive-config-form">
+        <div class="modal-body">
+          <label for="drive-client-id-input" class="field-label">Google OAuth Client ID (Aplicación web)</label>
+          <input
+            type="text"
+            id="drive-client-id-input"
+            class="text-field"
+            placeholder="1234567890-abcdefg.apps.googleusercontent.com"
+            autocomplete="off"
+          />
+          <div class="info-callout">
+            <p><strong>Origen autorizado actual:</strong> <code id="current-origin-code"></code></p>
+            <p>Agregá esta URL exacta en <strong>Orígenes de JavaScript autorizados</strong> dentro de tu credencial OAuth en Google Cloud Console. Consultá el archivo <code>README.md</code> para la guía paso a paso.</p>
+            <p>Archivo sincronizado en Drive: <code>planilla_seguimiento_ingles_1ro.json</code></p>
+          </div>
+          <div id="drive-connected-actions" class="connected-box hidden">
+            <span>Sesión activa con Google Drive.</span>
+            <button type="button" id="btn-drive-disconnect" class="btn btn-outline btn-sm">Desconectar sesión</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="drive-config-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Client ID</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFLICTO DE VERSIONES EN GOOGLE DRIVE -->
+  <div id="drive-conflict-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drive-conflict-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="drive-conflict-title" class="modal-title">Se encontró una versión más reciente en Google Drive</h2>
+          <p class="modal-subtitle">Elegí qué copia querés conservar para evitar pérdida de datos.</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="conflict-compare">
+          <div class="conflict-card">
+            <span class="conflict-tag tag-drive">En Google Drive</span>
+            <p id="conflict-remote-time" class="conflict-time"></p>
+            <p id="conflict-remote-meta" class="conflict-meta"></p>
+          </div>
+          <div class="conflict-card">
+            <span class="conflict-tag tag-local">En este navegador</span>
+            <p id="conflict-local-time" class="conflict-time"></p>
+            <p id="conflict-local-meta" class="conflict-meta"></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer conflict-footer">
+        <button type="button" id="btn-conflict-keep-local" class="btn btn-outline">
+          Mantener local y sobrescribir Drive
+        </button>
+        <button type="button" id="btn-conflict-use-drive" class="btn btn-primary">
+          Cargar versión de Drive
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIONES TOAST -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
